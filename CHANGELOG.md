@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Fixed colours per calendar: 1 red, 2 green, 3 blue, 4 yellow. The colour choice is gone.
+- A name field per calendar (Name of calendar 1 to 4) instead of one comma-separated list. Only these names are
+  shown; the calendar's name in Home Assistant is no longer used. Set your names again after the update.
+
 ## 0.4.0
 
 - Each calendar has a colour of its own to choose: blue, green, amber, purple, red or grey.

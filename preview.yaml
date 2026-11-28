@@ -8,24 +8,14 @@ tiles:
       calendar_1: calendar.person_a
       calendar_2: calendar.person_b
       calendar_3: calendar.family
-      colour_3: red
-      names: "Anna, Max, Family"
+      name_1: Anna
+      name_2: Max
+      name_3: Family
       name_place: before
       days: 7
   - tile: agenda
     name: Nothing chosen
     sizes: [1x1]
-
-states:
-  calendar.person_a:
-    state: "off"
-    attributes: { friendly_name: Anna }
-  calendar.person_b:
-    state: "off"
-    attributes: { friendly_name: Max }
-  calendar.family:
-    state: "off"
-    attributes: { friendly_name: Family }
 
 commands:
   "call_service:calendar.get_events":

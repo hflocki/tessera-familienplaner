@@ -10,10 +10,9 @@ and a name of its own, so everyone in the family finds their events at a glance.
 1. In the Tessera app, add the plugin with **Add with a link** and this repository's address.
 2. Build the screen's firmware again, so it has the plugin.
 3. Put the **Family planner** tile on a page, from 1 x 1 up to 3 x 3 cells.
-4. In the tile's settings, choose up to four calendars (Calendar 1 to Calendar 4), and a colour for each: blue, green,
-   amber, purple, red or grey.
-5. Under **Names**, give the calendars short names in the same order, separated by commas (`Anna, Max, Family`). An
-   empty place takes the calendar's name in Home Assistant.
+4. In the tile's settings, choose up to four calendars. Each has a fixed colour: Calendar 1 red, Calendar 2 green,
+   Calendar 3 blue, Calendar 4 yellow.
+5. Give each calendar a short name (Name of calendar 1 to 4), e.g. `Anna`. Leave it empty for no name.
 6. Under **Name on each event**, choose whether the name stands before the event (`Anna: Dentist`, the default), after
    it (`Dentist (Anna)`) or not at all.
 7. Optionally set a heading and how many days ahead the tile looks (default 7).
