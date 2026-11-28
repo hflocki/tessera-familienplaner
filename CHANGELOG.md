@@ -1,10 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+- The tile works on the screen now: it asks Home Assistant for the events of its calendars itself and shows them in
+  order of time, whole-day events first on their day.
+- Choose up to four calendars from a list in the tile's settings (Calendar 1 to 4) instead of typing their ids. Each
+  has a colour of the Tessera mark: blue, green, amber, purple. Choose your calendars again after the update.
+- New: how many days ahead the tile looks (default 7). A tap on the tile loads the events again.
+- The options for names and hex colours are gone: names come from Home Assistant, colours from the calendar's number.
+
 ## 0.2.0
 
-- Unterstützung für mehrere Kalender inklusive Filterung, Anzeigenamen und Farbcodierung hinzugefügt.
-- Zeitliche Sortierung von Terminen über mehrere Kalender hinweg ergänzt.
+- Support for several calendars, with display names and colours.
+- Events of several calendars sorted by time.
 
 ## 0.1.0
 
-- Erste Version des Familienplaner-Plugins mit Agenda-Kachel.
+- First version of the family planner with an agenda tile.

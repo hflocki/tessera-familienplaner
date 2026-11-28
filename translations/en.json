@@ -3,25 +3,29 @@
     "name": "English"
   },
   "screen": {
-    "header_fallback": "Family Planner",
-    "empty_day": "No events in selected calendars",
-    "today_prefix": "Today"
+    "header_fallback": "Family planner",
+    "today": "Today",
+    "all_day": "All day",
+    "waiting": "Loading events",
+    "failed": "Calendars did not answer",
+    "none": "No events coming up",
+    "choose": "Choose a calendar in the tile's settings"
   },
   "app": {
-    "name": "Family Planner",
-    "summary": "Combines multiple family calendars clearly onto a single tile.",
-    "tile_name": "Family Planner",
+    "name": "Family planner",
+    "summary": "The coming events of up to four family calendars on one tile, in order and in colour.",
+    "tile_name": "Family planner",
+    "tile_example": "Today 09:00 Dentist",
     "option_title": "Heading",
-    "option_title_hint": "Optional title at the top of the tile",
-    "option_calendars": "Calendar entities",
-    "option_calendars_hint": "Comma-separated entity IDs, e.g. calendar.anna, calendar.max, calendar.family",
-    "option_calendar_names": "Calendar display names",
-    "option_calendar_names_hint": "Comma-separated names in matching order, e.g. Anna, Max, Family",
-    "option_calendar_colors": "Calendar colors (Hex)",
-    "option_calendar_colors_hint": "Comma-separated hex colors in matching order, e.g. #3B82F6, #10B981, #F59E0B",
-    "option_max_items": "Visible items",
-    "option_max_items_hint": "Maximum number of events shown across all calendars",
+    "option_title_hint": "Shown at the top of the tile; empty for the tile's name",
+    "option_calendar_1": "Calendar 1 (blue)",
+    "option_calendar_2": "Calendar 2 (green)",
+    "option_calendar_3": "Calendar 3 (amber)",
+    "option_calendar_4": "Calendar 4 (purple)",
+    "option_calendar_hint": "Each calendar gets the colour named beside it",
+    "option_days": "Days ahead",
+    "option_days_hint": "How far ahead the tile looks for events",
     "option_show_calendar": "Show calendar name",
-    "option_show_calendar_hint": "Displays the calendar or family member label on each event"
+    "option_show_calendar_hint": "Adds the calendar's name to each event"
   }
 }

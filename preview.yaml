@@ -1,29 +1,41 @@
+# What tools/preview.py shows (docs/PREVIEW.md): three calendars of a family and the answer of calendar.get_events the
+# tile asks for. Moments are made from the time of the render ("{now+1d}").
 tiles:
-  - id: agenda
+  - tile: agenda
+    name: This week
+    sizes: [2x2, 1x1, 3x3]
     options:
-      title: "Woche & Heute"
-      calendars: "calendar.anna, calendar.max, calendar.familie"
-      calendar_names: "Anna, Max, Familie"
-      calendar_colors: "#3B82F6, #10B981, #F59E0B"
-      max_items: 5
+      calendar_1: calendar.person_a
+      calendar_2: calendar.person_b
+      calendar_3: calendar.family
+      days: 7
       show_calendar: true
-    state:
-      calendars:
-        calendar.anna:
-          events:
-            - start_epoch: 1795683600
-              time: "09:00"
-              title: "Zahnarzt"
-            - start_epoch: 1795705200
-              time: "15:00"
-              title: "Klavierunterricht"
-        calendar.max:
-          events:
-            - start_epoch: 1795687200
-              time: "10:00"
-              title: "Fußballtraining"
-        calendar.familie:
-          events:
-            - start_epoch: 1795712400
-              time: "17:00"
-              title: "Oma & Opa zu Besuch"
+  - tile: agenda
+    name: Nothing chosen
+    sizes: [1x1]
+
+states:
+  calendar.person_a:
+    state: "off"
+    attributes: { friendly_name: Anna }
+  calendar.person_b:
+    state: "off"
+    attributes: { friendly_name: Max }
+  calendar.family:
+    state: "off"
+    attributes: { friendly_name: Family }
+
+commands:
+  "call_service:calendar.get_events":
+    calendar.person_a:
+      events:
+        - { start: "{now+2h}", end: "{now+3h}", summary: Dentist }
+        - { start: "{now+1d}", end: "{now+1d}", summary: Piano lesson }
+    calendar.person_b:
+      events:
+        - { start: "{now+4h}", end: "{now+5h}", summary: Football training }
+        - { start: "{now+3d}", end: "{now+3d}", summary: Swimming }
+    calendar.family:
+      events:
+        - { start: "{now+2d}", end: "{now+2d}", summary: Grandparents visit }
+        - { start: "{now+5d}", end: "{now+6d}", summary: Holiday trip }

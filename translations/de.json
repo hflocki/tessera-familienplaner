@@ -4,24 +4,28 @@
   },
   "screen": {
     "header_fallback": "Familienplaner",
-    "empty_day": "Keine Termine in den ausgewählten Kalendern",
-    "today_prefix": "Heute"
+    "today": "Heute",
+    "all_day": "Ganztägig",
+    "waiting": "Termine werden geladen",
+    "failed": "Kalender antworten nicht",
+    "none": "Keine Termine",
+    "choose": "Kalender in den Kachel-Einstellungen wählen"
   },
   "app": {
     "name": "Familienplaner",
-    "summary": "Fasst mehrere Kalender für die ganze Familie übersichtlich auf einer Kachel zusammen.",
+    "summary": "Die nächsten Termine von bis zu vier Familienkalendern auf einer Kachel, sortiert und farbig.",
     "tile_name": "Familienplaner",
+    "tile_example": "Heute 09:00 Zahnarzt",
     "option_title": "Überschrift",
-    "option_title_hint": "Optionaler Titel oben auf der Kachel",
-    "option_calendars": "Kalender-Entitäten",
-    "option_calendars_hint": "Kommagetrennte Entity-IDs, z. B. calendar.anna, calendar.max, calendar.familie",
-    "option_calendar_names": "Anzeigenamen der Kalender",
-    "option_calendar_names_hint": "Kommagetrennte Namen in derselben Reihenfolge, z. B. Anna, Max, Familie",
-    "option_calendar_colors": "Kalenderfarben (Hex)",
-    "option_calendar_colors_hint": "Kommagetrennte Hex-Farben in derselben Reihenfolge, z. B. #3B82F6, #10B981, #F59E0B",
-    "option_max_items": "Anzahl Einträge",
-    "option_max_items_hint": "Maximale Anzahl angezeigter Termine über alle Kalender hinweg",
+    "option_title_hint": "Steht oben auf der Kachel; leer für den Namen der Kachel",
+    "option_calendar_1": "Kalender 1 (blau)",
+    "option_calendar_2": "Kalender 2 (grün)",
+    "option_calendar_3": "Kalender 3 (gelb)",
+    "option_calendar_4": "Kalender 4 (lila)",
+    "option_calendar_hint": "Jeder Kalender bekommt die daneben genannte Farbe",
+    "option_days": "Tage voraus",
+    "option_days_hint": "Wie weit die Kachel nach Terminen schaut",
     "option_show_calendar": "Kalendername anzeigen",
-    "option_show_calendar_hint": "Zeigt die Herkunft bzw. Person am Eintrag an"
+    "option_show_calendar_hint": "Hängt den Namen des Kalenders an jeden Termin"
   }
 }
