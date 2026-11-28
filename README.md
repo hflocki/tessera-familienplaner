@@ -1,9 +1,10 @@
-# Familienplaner für Tessera
+# Family Planner for Tessera
 
-> Zeigt anstehende Termine aus mehreren Familienkalendern farblich sortiert auf einer Kachel an.
+> Displays upcoming events from multiple family calendars sorted chronologically on a single tile.
 
-## Einrichtung
+## Set up
 
-1. Kopiere den Ordner `familienplaner` nach `/config/tessera-plugins/familienplaner/` oder binde das Repository über **Add with a link** ein.
-2. Trage unter den Kachel-Optionen deine Kalender-Entitäten kommasepariert ein (z. B. `calendar.anna, calendar.max, calendar.familie`).
-3. Optional kannst du passende Anzeigenamen (`Anna, Max, Familie`) und Hex-Farben (`#3B82F6, #10B981, #F59E0B`) hinterlegen.
+1. Add the plugin to your screen in Tessera (either via **Add with a link** using the repository URL or locally in `/config/tessera-plugins/familienplaner/`).
+2. Build the screen firmware and place the **Family Planner** tile in your layout.
+3. Open the tile options and enter your Home Assistant calendar entities separated by commas (for example: `calendar.anna, calendar.max, calendar.family`).
+4. Optionally configure matching display names (`Anna, Max, Family`) and hex colors (`#3B82F6, #10B981, #F59E0B`).

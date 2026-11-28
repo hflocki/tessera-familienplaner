@@ -4,16 +4,21 @@
 #include <string>
 #include <vector>
 #include "esphome/core/component.h"
-#include "tessera/plugin.h"
-#include "tessera/tile.h"
+#include "esphome/components/smart_display/plugin_api.h"
 
 namespace familienplaner {
+
+enum class CalendarRole : uint8_t {
+  PRIMARY = 0,
+  ACCENT = 1,
+  SECONDARY = 2,
+  HIGHLIGHT = 3,
+};
 
 struct CalendarSource {
   std::string entity_id;
   std::string display_name;
-  uint32_t color_hex{0x3B82F6};
-  bool has_custom_color{false};
+  CalendarRole role{CalendarRole::PRIMARY};
 };
 
 struct FamilyEventItem {
@@ -23,8 +28,7 @@ struct FamilyEventItem {
   std::string title;
   std::string calendar_id;
   std::string calendar_name;
-  uint32_t accent_color{0x3B82F6};
-  bool has_accent_color{false};
+  CalendarRole role{CalendarRole::PRIMARY};
 };
 
 class FamilienplanerPlugin : public esphome::Component, public tessera::Plugin {
@@ -50,12 +54,13 @@ class FamilyAgendaTile : public tessera::Tile {
   void append_event_from_json(JsonObjectConst entry,
                               const std::string &fallback_calendar_id,
                               const std::string &fallback_calendar_name);
+  lv_color_t resolve_role_color(CalendarRole role) const;
   void rebuild_rows();
   void clear_row_widgets();
 
   static std::vector<std::string> split_csv(const std::string &input);
   static std::string trim(const std::string &s);
-  static bool parse_hex_color(const std::string &hex, uint32_t &out_color);
+  static CalendarRole role_from_hint(const std::string &hint, size_t fallback_index);
   static std::string format_calendar_fallback_name(const std::string &entity_id);
 
   FamilienplanerPlugin *plugin_{nullptr};

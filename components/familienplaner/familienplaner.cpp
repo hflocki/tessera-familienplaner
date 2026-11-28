@@ -1,23 +1,8 @@
 #include "familienplaner.h"
 #include <algorithm>
 #include <cctype>
-#include <cstdlib>
-#include "tessera/theme.h"
-#include "tessera/ui.h"
 
 namespace familienplaner {
-
-namespace {
-constexpr uint32_t kDefaultPalette[] = {
-    0x3B82F6,
-    0x10B981,
-    0xF59E0B,
-    0xEC4899,
-    0x8B5CF6,
-    0x06B6D4,
-};
-constexpr size_t kDefaultPaletteSize = sizeof(kDefaultPalette) / sizeof(kDefaultPalette[0]);
-}  // namespace
 
 void FamilienplanerPlugin::setup() {
   add_tile("agenda", [this]() { return new FamilyAgendaTile(this); });
@@ -154,13 +139,27 @@ void FamilyAgendaTile::on_theme() {
   rebuild_rows();
 }
 
+lv_color_t FamilyAgendaTile::resolve_role_color(CalendarRole role) const {
+  switch (role) {
+    case CalendarRole::PRIMARY:
+      return tessera::ui::color(tessera::theme::text_primary());
+    case CalendarRole::ACCENT:
+      return tessera::ui::color(tessera::theme::accent());
+    case CalendarRole::SECONDARY:
+      return tessera::ui::color(tessera::theme::text_secondary());
+    case CalendarRole::HIGHLIGHT:
+    default:
+      return tessera::ui::color(tessera::theme::accent());
+  }
+}
+
 void FamilyAgendaTile::parse_calendar_config(const std::string &ids_csv,
                                              const std::string &names_csv,
                                              const std::string &colors_csv) {
   configured_calendars_.clear();
   const std::vector<std::string> ids = split_csv(ids_csv);
   const std::vector<std::string> names = split_csv(names_csv);
-  const std::vector<std::string> colors = split_csv(colors_csv);
+  const std::vector<std::string> hints = split_csv(colors_csv);
 
   for (size_t i = 0; i < ids.size(); ++i) {
     if (ids[i].empty()) {
@@ -173,15 +172,8 @@ void FamilyAgendaTile::parse_calendar_config(const std::string &ids_csv,
     } else {
       src.display_name = format_calendar_fallback_name(ids[i]);
     }
-
-    uint32_t parsed_color = 0;
-    if (i < colors.size() && parse_hex_color(colors[i], parsed_color)) {
-      src.color_hex = parsed_color;
-      src.has_custom_color = true;
-    } else {
-      src.color_hex = kDefaultPalette[i % kDefaultPaletteSize];
-      src.has_custom_color = true;
-    }
+    const std::string hint = (i < hints.size()) ? hints[i] : "";
+    src.role = role_from_hint(hint, i);
     configured_calendars_.push_back(src);
   }
 }
@@ -228,23 +220,15 @@ void FamilyAgendaTile::append_event_from_json(JsonObjectConst entry,
   const CalendarSource *src = find_calendar_source(item.calendar_id);
   if (src != nullptr) {
     item.calendar_name = src->display_name;
-    item.accent_color = src->color_hex;
-    item.has_accent_color = src->has_custom_color;
+    item.role = src->role;
   } else {
     if (!fallback_calendar_name.empty()) {
       item.calendar_name = fallback_calendar_name;
     } else if (!item.calendar_id.empty()) {
       item.calendar_name = format_calendar_fallback_name(item.calendar_id);
     }
-    uint32_t json_color = 0;
-    const std::string color_str = entry["color"] | "";
-    if (!color_str.empty() && parse_hex_color(color_str, json_color)) {
-      item.accent_color = json_color;
-      item.has_accent_color = true;
-    } else {
-      item.accent_color = kDefaultPalette[events_.size() % kDefaultPaletteSize];
-      item.has_accent_color = true;
-    }
+    const std::string color_hint = entry["color"] | "";
+    item.role = role_from_hint(color_hint, events_.size());
   }
 
   events_.push_back(item);
@@ -293,7 +277,7 @@ void FamilyAgendaTile::rebuild_rows() {
     lv_obj_set_size(pill, 4, 16);
     lv_obj_set_style_radius(pill, 2, 0);
     lv_obj_set_style_border_width(pill, 0, 0);
-    lv_obj_set_style_bg_color(pill, lv_color_hex(ev.accent_color), 0);
+    lv_obj_set_style_bg_color(pill, resolve_role_color(ev.role), 0);
     lv_obj_set_style_bg_opa(pill, LV_OPA_COVER, 0);
 
     std::string text;
@@ -343,21 +327,28 @@ std::string FamilyAgendaTile::trim(const std::string &s) {
   return s.substr(first, last - first);
 }
 
-bool FamilyAgendaTile::parse_hex_color(const std::string &hex, uint32_t &out_color) {
-  std::string clean = trim(hex);
-  if (!clean.empty() && clean[0] == '#') {
-    clean.erase(0, 1);
+CalendarRole FamilyAgendaTile::role_from_hint(const std::string &hint, size_t fallback_index) {
+  std::string lowered = trim(hint);
+  for (char &ch : lowered) {
+    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
   }
-  if (clean.size() != 6) {
-    return false;
+  if (lowered == "accent" || lowered == "primary_accent") {
+    return CalendarRole::ACCENT;
   }
-  char *endptr = nullptr;
-  unsigned long val = std::strtoul(clean.c_str(), &endptr, 16);
-  if (endptr == nullptr || *endptr != ' ') {
-    return false;
+  if (lowered == "secondary" || lowered == "muted") {
+    return CalendarRole::SECONDARY;
   }
-  out_color = static_cast<uint32_t>(val & 0xFFFFFF);
-  return true;
+  if (lowered == "primary" || lowered == "text") {
+    return CalendarRole::PRIMARY;
+  }
+  switch (fallback_index % 3) {
+    case 0:
+      return CalendarRole::ACCENT;
+    case 1:
+      return CalendarRole::PRIMARY;
+    default:
+      return CalendarRole::SECONDARY;
+  }
 }
 
 std::string FamilyAgendaTile::format_calendar_fallback_name(const std::string &entity_id) {
