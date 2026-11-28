@@ -1,0 +1,7 @@
+docs/
+tools/
+tools/.cache/
+__pycache__/
+.esphome/
+.preview/
+AGENTS.md
