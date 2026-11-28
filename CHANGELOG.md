@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- A picture of the plugin for the Plugins page, also at the top of the README.
+
 ## 0.3.0
 
 - The tile works on the screen now: it asks Home Assistant for the events of its calendars itself and shows them in

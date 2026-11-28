@@ -1,7 +1,7 @@
 # Family planner: the coming events of up to four calendars of Home Assistant on one tile, in order, each calendar with
 # a colour of its own. Every field is explained in docs/MANIFEST.md of tessera-plugins.
 id: familienplaner
-version: 0.3.0
+version: 0.3.1
 # 0.15: options of kind entity (the calendars a person chooses per tile).
 api: "0.15"
 icon: calendar
