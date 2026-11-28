@@ -1,8 +1,8 @@
 # Family planner: the coming events of up to four calendars of Home Assistant on one tile, in order, each calendar with
 # a colour of its own. Every field is explained in docs/MANIFEST.md of tessera-plugins.
 id: familienplaner
-version: 0.3.1
-# 0.15: options of kind entity (the calendars a person chooses per tile).
+version: 0.4.0
+# 0.15: options of kind entity (the calendars a person chooses per tile); 12 options at most.
 api: "0.15"
 icon: calendar
 maintainer: hflocki
@@ -29,9 +29,39 @@ tiles:
     options:
       - { id: title, kind: text, label: option_title, hint: option_title_hint }
       - { id: calendar_1, kind: entity, domains: [calendar], label: option_calendar_1, hint: option_calendar_hint }
+      - id: colour_1
+        kind: choice
+        default: blue
+        label: option_colour_1
+        choices: [{ value: blue, label: colour_blue }, { value: green, label: colour_green }, { value: amber, label: colour_amber }, { value: purple, label: colour_purple }, { value: red, label: colour_red }, { value: grey, label: colour_grey }]
       - { id: calendar_2, kind: entity, domains: [calendar], label: option_calendar_2 }
+      - id: colour_2
+        kind: choice
+        default: green
+        label: option_colour_2
+        choices: [{ value: blue, label: colour_blue }, { value: green, label: colour_green }, { value: amber, label: colour_amber }, { value: purple, label: colour_purple }, { value: red, label: colour_red }, { value: grey, label: colour_grey }]
       - { id: calendar_3, kind: entity, domains: [calendar], label: option_calendar_3 }
+      - id: colour_3
+        kind: choice
+        default: amber
+        label: option_colour_3
+        choices: [{ value: blue, label: colour_blue }, { value: green, label: colour_green }, { value: amber, label: colour_amber }, { value: purple, label: colour_purple }, { value: red, label: colour_red }, { value: grey, label: colour_grey }]
       - { id: calendar_4, kind: entity, domains: [calendar], label: option_calendar_4 }
+      - id: colour_4
+        kind: choice
+        default: purple
+        label: option_colour_4
+        choices: [{ value: blue, label: colour_blue }, { value: green, label: colour_green }, { value: amber, label: colour_amber }, { value: purple, label: colour_purple }, { value: red, label: colour_red }, { value: grey, label: colour_grey }]
+      # Own names for calendar 1 to 4, comma-separated; an empty place takes the calendar's name in Home Assistant.
+      - { id: names, kind: text, label: option_names, hint: option_names_hint }
+      - id: name_place
+        kind: choice
+        default: before
+        label: option_name_place
+        hint: option_name_place_hint
+        choices:
+          - { value: before, label: name_before }
+          - { value: after, label: name_after }
+          - { value: none, label: name_none }
       - { id: days, kind: number, min: 1, max: 31, step: 1, unit: d, default: 7, label: option_days,
           hint: option_days_hint }
-      - { id: show_calendar, kind: toggle, default: true, label: option_show_calendar, hint: option_show_calendar_hint }

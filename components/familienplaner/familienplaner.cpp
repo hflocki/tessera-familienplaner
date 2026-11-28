@@ -15,9 +15,47 @@ static constexpr int MAX_EVENTS = 24;    // events kept of one answer
 static constexpr uint32_t ASK_EVERY = 15 * 60;  // seconds between two questions to Home Assistant
 static constexpr uint32_t RETRY_AFTER = 60;     // seconds before asking again after a failed answer
 
-// Each calendar slot has a colour of the Tessera mark, the same in light and dark.
-static const theme::Role SLOT_COLOUR[CALENDARS] = {theme::MARK_BLUE, theme::MARK_GREEN, theme::MARK_AMBER,
-                                                   theme::MARK_PURPLE};
+// The colours a calendar can take (the option's values): the four of the Tessera mark, red and grey.
+enum Colour : uint8_t { BLUE, GREEN, AMBER, PURPLE, RED, GREY };
+static const Colour DEFAULT_COLOUR[CALENDARS] = {BLUE, GREEN, AMBER, PURPLE};
+
+static Colour colour_of(const char *value, Colour fallback) {
+  static const char *const NAMES[] = {"blue", "green", "amber", "purple", "red", "grey"};
+  for (uint8_t i = 0; i < 6; i++)
+    if (strcmp(value, NAMES[i]) == 0) return static_cast<Colour>(i);
+  return fallback;
+}
+
+// The colour in this look: the mark's colours are the same in light and dark, red is Home Assistant's alert red.
+static lv_color_t colour_value(Colour c) {
+  switch (c) {
+    case GREEN: return ui::color(theme::MARK_GREEN);
+    case AMBER: return ui::color(theme::MARK_AMBER);
+    case PURPLE: return ui::color(theme::MARK_PURPLE);
+    case RED: return ui::tone_color(tessera::Tone::ALERT, theme::MUTED);
+    case GREY: return ui::color(theme::MUTED);
+    case BLUE:
+    default: return ui::color(theme::MARK_BLUE);
+  }
+}
+
+// The n-th part of a comma-separated list, without the spaces around it.
+static void csv_part(const char *list, int n, char *out, size_t size) {
+  out[0] = 0;
+  const char *p = list;
+  for (int i = 0; i < n && p; i++) {
+    p = strchr(p, ',');
+    if (p) p++;
+  }
+  if (!p) return;
+  while (*p == ' ') p++;
+  const char *end = strchr(p, ',');
+  size_t len = end ? static_cast<size_t>(end - p) : strlen(p);
+  while (len && p[len - 1] == ' ') len--;
+  if (len >= size) len = size - 1;
+  memcpy(out, p, len);
+  out[len] = 0;
+}
 
 // Days since 1970 of a civil date (Howard Hinnant's days_from_civil), so two dates subtract to whole days.
 static int32_t civil_days(int year, unsigned month, unsigned day) {
@@ -111,9 +149,14 @@ class AgendaTile : public tessera::Tile {
       const char *id = c.options[key] | "";
       snprintf(calendar_[i], sizeof(calendar_[i]), "%s", id);
       if (calendar_[i][0]) chosen_++;
+      snprintf(key, sizeof(key), "colour_%d", i + 1);
+      colour_[i] = colour_of(c.options[key] | "", DEFAULT_COLOUR[i]);
+      csv_part(c.options["names"] | "", i, own_name_[i], sizeof(own_name_[i]));
+      if (own_name_[i][0]) snprintf(name_[i], sizeof(name_[i]), "%s", own_name_[i]);
     }
     days_ = std::max(1, std::min(31, static_cast<int>(c.options["days"] | 7)));
-    show_calendar_ = c.options["show_calendar"] | true;
+    const char *place = c.options["name_place"] | "before";
+    name_place_ = strcmp(place, "after") == 0 ? AFTER : strcmp(place, "none") == 0 ? NONE : BEFORE;
     const char *title = c.options["title"] | "";
     const char *name = c.name ? c.name : "";
     snprintf(heading_, sizeof(heading_), "%s", title[0] ? title : name[0] ? name : plugin_->text("header_fallback"));
@@ -159,7 +202,7 @@ class AgendaTile : public tessera::Tile {
       char key[16];
       snprintf(key, sizeof(key), "calendar_%d", i + 1);
       const char *name = data["entities"][key]["name"] | "";
-      if (name[0]) snprintf(name_[i], sizeof(name_[i]), "%s", name);
+      if (name[0] && !own_name_[i][0]) snprintf(name_[i], sizeof(name_[i]), "%s", name);
     }
     painted_day_ = INT32_MIN;  // paint again on the next tick
   }
@@ -225,6 +268,7 @@ class AgendaTile : public tessera::Tile {
 
  private:
   enum State : uint8_t { NOT_CHOSEN, WAITING, FAILED, EMPTY, SHOWING };
+  enum NamePlace : uint8_t { BEFORE, AFTER, NONE };
 
   struct Row {
     lv_obj_t *dot{}, *when{}, *what{};
@@ -300,12 +344,14 @@ class AgendaTile : public tessera::Tile {
         continue;
       }
       const Event &ev = events_[i];
-      lv_obj_set_style_bg_color(r.dot, ui::color(SLOT_COLOUR[ev.slot]), 0);
+      lv_obj_set_style_bg_color(r.dot, colour_value(colour_[ev.slot]), 0);
       lv_obj_set_style_opa(r.dot, LV_OPA_COVER, 0);
       lv_obj_set_width(r.when, std::max(1, when_w));
       ui::set_text(r.when, when[i]);
       std::string what = ev.title;
-      if (show_calendar_ && name_[ev.slot][0]) what += std::string(" (") + name_[ev.slot] + ")";
+      const char *name = name_[ev.slot];
+      if (name[0] && name_place_ == BEFORE) what = std::string(name) + ": " + what;
+      else if (name[0] && name_place_ == AFTER) what += std::string(" (") + name + ")";
       lv_obj_set_pos(r.what, left + when_w + gap_, r.y + (line_ - ui::line_height(Font::BODY_LARGE)) / 2);
       lv_obj_set_width(r.what, std::max(1, width_ - left - when_w - gap_));
       ui::set_text(r.what, what);
@@ -315,9 +361,11 @@ class AgendaTile : public tessera::Tile {
   Familienplaner *plugin_;
   char calendar_[CALENDARS][64] = {};
   char name_[CALENDARS][49] = {};
+  char own_name_[CALENDARS][33] = {};
+  Colour colour_[CALENDARS] = {BLUE, GREEN, AMBER, PURPLE};
   char heading_[65] = {};
   int chosen_ = 0, days_ = 7;
-  bool show_calendar_ = true;
+  NamePlace name_place_ = BEFORE;
   int width_ = 0, height_ = 0, line_ = 0, gap_ = 0, top_ = 0, rows_ = 0, dot_size_ = 0;
   lv_obj_t *header_{}, *note_{};
   Row row_[MAX_ROWS];

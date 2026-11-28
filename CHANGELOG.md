@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Each calendar has a colour of its own to choose: blue, green, amber, purple, red or grey.
+- Own names for the calendars (Names, comma-separated, e.g. Anna, Max, Family); an empty place takes the name in Home
+  Assistant.
+- The name stands before each event by default (Anna: Dentist); it can also stand after it or be left out. This
+  replaces "Show calendar name": set it again if you had turned it off.
+
 ## 0.3.1
 
 - A picture of the plugin for the Plugins page, also at the top of the README.

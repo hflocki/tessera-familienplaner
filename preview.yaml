@@ -8,8 +8,10 @@ tiles:
       calendar_1: calendar.person_a
       calendar_2: calendar.person_b
       calendar_3: calendar.family
+      colour_3: red
+      names: "Anna, Max, Family"
+      name_place: before
       days: 7
-      show_calendar: true
   - tile: agenda
     name: Nothing chosen
     sizes: [1x1]
