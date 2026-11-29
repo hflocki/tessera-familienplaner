@@ -20,6 +20,13 @@ and a name of its own, so everyone in the family finds their events at a glance.
 The tile asks Home Assistant for the events every 15 minutes; a tap on the tile asks at once. Whole-day events stand
 first on their day. A small tile shows as many events as fit, a large one up to twelve.
 
+## Tried on
+
+- A Guition JC8012P4A1C (10.1-inch, ESP32-P4): events of several calendars with their colours and names, from 1 x 1 to
+  3 x 3 cells.
+- A self-built screen with Tessera.
+- Other boards only on the bench (tools/preview.py): the Guition 4-inch and the CYD.
+
 ## Privacy
 
 Nothing leaves your home: the tile asks Home Assistant for the events of the calendars you chose, through the Tessera
